@@ -22,14 +22,15 @@ import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
 import static org.openrewrite.java.Assertions.java;
+import static org.openrewrite.java.Assertions.srcTestJava;
 
 class UseApacheStringUtilsTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
-        spec.recipeFromResources("com.yourorg.UseApacheStringUtils")
+        spec.recipeFromResources("com.github.dstine.openrewrite.UseApacheStringUtils")
           // Notice how we only pass in `spring-core` as the classpath, but not `commons-lang3`.
           // That's because we only need dependencies to compile the before code blocks, not the after code blocks.
-          .parser(JavaParser.fromJavaVersion().classpath("spring-core"));
+          .parser(JavaParser.fromJavaVersion().classpath("spring-core").logCompilationWarningsAndErrors(true));
     }
 
     @DocumentExample
@@ -37,25 +38,57 @@ class UseApacheStringUtilsTest implements RewriteTest {
     void replaceContainsWhitespace() {
         rewriteRun(
           //language=java
-          java(
-            """
-              import org.springframework.util.StringUtils;
-
-              class A {
-                  boolean test(String s) {
-                      return StringUtils.containsWhitespace(s);
+          srcTestJava(
+              java(
+                """
+                  import org.springframework.util.StringUtils;
+    
+                  class A {
+                      boolean test(String s) {
+                          return StringUtils.containsWhitespace(s);
+                      }
                   }
-              }
-              """,
-            """
-              import org.apache.commons.lang3.StringUtils;
-
-              class A {
-                  boolean test(String s) {
-                      return StringUtils.containsWhitespace(s);
+                  """,
+                """
+                  import org.apache.commons.lang3.StringUtils;
+    
+                  class A {
+                      boolean test(String s) {
+                          return StringUtils.containsWhitespace(s);
+                      }
                   }
-              }
-              """
+                  """
+              )
+          )
+        );
+    }
+
+    @DocumentExample
+    @Test
+    void replaceTrimWhitespace() {
+        rewriteRun(
+          //language=java
+          srcTestJava(
+              java(
+                """
+                  import org.springframework.util.StringUtils;
+    
+                  class A {
+                      boolean test(String s) {
+                          return StringUtils.trimWhitespace(s);
+                      }
+                  }
+                  """,
+                """
+                  import org.apache.commons.lang3.StringUtils;
+    
+                  class A {
+                      boolean test(String s) {
+                          return StringUtils.strip(s);
+                      }
+                  }
+                  """
+              )
           )
         );
     }
@@ -66,17 +99,19 @@ class UseApacheStringUtilsTest implements RewriteTest {
           // By passing in `commons-lang3` as the classpath here, we ensure that the before code block compiles.
           spec -> spec.parser(JavaParser.fromJavaVersion().classpath("commons-lang3")),
           //language=java
-          java(
-            """
-              import org.apache.commons.lang3.StringUtils;
-
-              class A {
-                  boolean test(String s) {
-                      return StringUtils.containsWhitespace(s);
+          srcTestJava(
+              java(
+                """
+                  import org.apache.commons.lang3.StringUtils;
+    
+                  class A {
+                      boolean test(String s) {
+                          return StringUtils.containsWhitespace(s);
+                      }
                   }
-              }
-              """
-            // The absence of a second argument to `java` indicates that the after code block should be the same as the before code block.
+                  """
+                // The absence of a second argument to `java` indicates that the after code block should be the same as the before code block.
+              )
           )
         );
     }

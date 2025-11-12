@@ -1,0 +1,9 @@
+---
+type: specs.openrewrite.org/v1beta/recipe
+recipeName: com.github.dstine.openrewrite.CodeStyleChanges
+displayName: Code Style Changes
+description: A few basic refactorings.
+recipeList:
+- org.openrewrite.java.format.AutoFormat
+- org.openrewrite.staticanalysis.SimplifyCompoundStatement
+- org.openrewrite.staticanalysis.SimplifyBooleanReturn

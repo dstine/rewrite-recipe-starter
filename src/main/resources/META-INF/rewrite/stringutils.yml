@@ -16,9 +16,11 @@
 
 ---
 type: specs.openrewrite.org/v1beta/recipe
-name: com.yourorg.UseApacheStringUtils
+name: com.github.dstine.openrewrite.UseApacheStringUtils
 displayName: Use Apache `StringUtils`
 description: Replace Spring string utilities with Apache string utilities.
+preconditions:
+  - org.openrewrite.java.search.IsLikelyTest
 recipeList:
   - org.openrewrite.java.dependencies.AddDependency:
       groupId: org.apache.commons
@@ -29,3 +31,6 @@ recipeList:
   - org.openrewrite.java.ChangeType:
       oldFullyQualifiedTypeName: org.springframework.util.StringUtils
       newFullyQualifiedTypeName: org.apache.commons.lang3.StringUtils
+  - org.openrewrite.java.ChangeMethodName:
+     methodPattern: org.apache.commons.lang3.StringUtils trimWhitespace(java.lang.String)
+     newMethodName: strip
