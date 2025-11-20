@@ -15,14 +15,18 @@
  */
 package com.github.dstine.openrewrite;
 
+import com.github.dstine.openrewrite.table.TodoCommentsReport;
 import lombok.EqualsAndHashCode;
 import lombok.Value;
 import org.jspecify.annotations.Nullable;
 import org.openrewrite.ExecutionContext;
 import org.openrewrite.Recipe;
+import org.openrewrite.SourceFile;
 import org.openrewrite.TreeVisitor;
 import org.openrewrite.java.JavaIsoVisitor;
+import org.openrewrite.java.tree.Comment;
 import org.openrewrite.java.tree.Space;
+import org.openrewrite.java.tree.TextComment;
 
 // TODO - This is a placeholder for a recipe that uses data tables.
 // Implement a recipe that finds any comments in Java source files that contain `TODO`, and add them to a data table.
@@ -32,6 +36,7 @@ import org.openrewrite.java.tree.Space;
 @EqualsAndHashCode(callSuper = false)
 public class TrackJavaTodos extends Recipe {
 
+    transient TodoCommentsReport report = new TodoCommentsReport(this);
 
     @Override
     public String getDisplayName() {
@@ -48,7 +53,21 @@ public class TrackJavaTodos extends Recipe {
         return new JavaIsoVisitor<ExecutionContext>() {
             @Override
             public Space visitSpace(@Nullable Space space, Space.Location loc, ExecutionContext ctx) {
-                // TODO implement me to find comments with TODO and add them to a data table
+                for (Comment comment : space.getComments()) {
+                    if (!(comment instanceof TextComment)) continue;
+
+                    String textComment = ((TextComment) comment).getText().trim();
+                    if (!textComment.contains("TODO")) continue;
+
+                    String sourcePath = getCursor().firstEnclosingOrThrow(SourceFile.class).getSourcePath().toString();
+                    String elementType = getCursor().getValue().getClass().toString();
+
+                    report.insertRow(ctx, new TodoCommentsReport.Row(
+                            sourcePath,
+                            textComment,
+                            elementType
+                    ));
+                }
                 return super.visitSpace(space, loc, ctx);
             }
         };

@@ -21,6 +21,7 @@ import lombok.Value;
 import org.openrewrite.ExecutionContext;
 import org.openrewrite.Recipe;
 import org.openrewrite.TreeVisitor;
+import org.openrewrite.java.TreeVisitingPrinter;
 import org.openrewrite.java.trait.Annotated;
 import org.openrewrite.java.trait.Literal;
 import org.openrewrite.java.tree.J;
@@ -61,6 +62,8 @@ public class FindSpringBeans extends Recipe {
                     // Insert the bean name into the SpringBeans report
                     String sourcePath = annotated.getCursor().firstEnclosingOrThrow(JavaSourceFile.class).getSourcePath().toString();
                     beansTable.insertRow(ctx, new SpringBeansReport.Row(sourcePath, beanName));
+
+                    //System.out.println(TreeVisitingPrinter.printTree(annotated.getCursor()));
 
                     // Return a modified LST element with an added search result marker calling out the bean name
                     return SearchResult.found(annotated.getTree(), beanName);

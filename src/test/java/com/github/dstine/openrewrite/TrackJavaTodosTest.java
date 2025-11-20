@@ -31,7 +31,6 @@ class TrackJavaTodosTest implements RewriteTest {
         spec.recipe(new TrackJavaTodos());
     }
 
-    @Disabled
     @DocumentExample
     @Test
     void findTodos() {

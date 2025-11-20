@@ -32,7 +32,6 @@ class TrackJavaTodosFileTest implements RewriteTest {
         spec.recipe(new TrackJavaTodosFile("## Test Header"));
     }
 
-    @Disabled
     @DocumentExample
     @Test
     void createNewTodoFile() {
@@ -68,7 +67,6 @@ class TrackJavaTodosFileTest implements RewriteTest {
         );
     }
 
-    @Disabled
     @Test
     void editExistingTodoFile() {
         // When the file does already exist, we assert the content is modified as expected.
@@ -102,7 +100,6 @@ class TrackJavaTodosFileTest implements RewriteTest {
         );
     }
 
-    @Disabled
     @Test
     void doNotTouchExistingCorrectFile() {
         // When the file does already exist and is equal, we assert no changes are made by not having an after String.
